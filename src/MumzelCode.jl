@@ -143,6 +143,10 @@ function validOffset(stream::Vector{UInt8},offset::Integer)
   offset>=0 && offset+35<length(stream)*8
 end
 
+function validOffset(stream::BitVector,offset::Integer)
+  offset>=0 && offset+35<length(stream)
+end
+
 # Make the zel code table. Zel codes are 5-digit base-7 numbers.
 # All data zel codes have at most two zeros and do not consist
 # entirely of fives and sixes.
