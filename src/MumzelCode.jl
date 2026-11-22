@@ -131,6 +131,14 @@ function extractCodeword(stream::Vector{UInt8},offset::Integer)
   intCodeword(int)
 end
 
+function extractCodeword(stream::BitVector,offset::Integer)
+  int=zero(UInt64)
+  for i in 0:35
+    int+=UInt64(stream[i+offset+1])<<i
+  end
+  intCodeword(int)
+end
+
 function validOffset(stream::Vector{UInt8},offset::Integer)
   offset>=0 && offset+35<length(stream)*8
 end
