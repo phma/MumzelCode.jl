@@ -996,6 +996,12 @@ function decodeStream1(stream,offset::Integer,flip::Bool)
   decode(extractCodeword(stream,offset),flip)
 end
 
+"""
+    decodeStream(stream,offset::Integer,flip::Bool)
+
+Decode `stream`, which can be a `BitVector` or a `Vector{UInt8}`, into a
+`Vector{Tuple{Int,Int,Int,Bool}}`. For the meaning of the `Tuple`, see `decode`.
+"""
 function decodeStream(stream,offset::Integer,flip::Bool)
   ret=Tuple{Int,Int,Int,Bool}[]
   while validOffset(stream,offset)
