@@ -83,7 +83,7 @@ mutable struct Receiver
 end
 
 function receiveBits!(rcv::Receiver,stream::Vector{<:Integer})
-  ret=Int8[] # pack 8 to a byte later
+  ret=BitVector([])
   for sample in stream
     sample+=0.5
     push!(rcv.buf,sample-rcv.avg)
