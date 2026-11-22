@@ -992,11 +992,11 @@ function decode(cw::Codeword,flip::Bool)
   (n,bits,codeBits,upsideDown)
 end
 
-function decodeStream1(stream::Vector{UInt8},offset::Integer,flip::Bool)
+function decodeStream1(stream,offset::Integer,flip::Bool)
   decode(extractCodeword(stream,offset),flip)
 end
 
-function decodeStream(stream::Vector{UInt8},offset::Integer,flip::Bool)
+function decodeStream(stream,offset::Integer,flip::Bool)
   ret=Tuple{Int,Int,Int,Bool}[]
   while validOffset(stream,offset)
     push!(ret,decodeStream1(stream,offset,flip))
