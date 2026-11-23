@@ -20,7 +20,7 @@
 module TransLines
 # Simulates a transmission line
 using OffsetArrays,Random
-export TransLine,filter!,transmit!,Receiver,receiveBits!
+export TransLine,transmit!,Receiver,receiveBits!
 export Noisemaker,noise!
 
 fastRate::Float64=0.2
@@ -62,6 +62,7 @@ mutable struct TransLine
   TransLine()=new(0,0,Noisemaker())
 end
 
+# unrelated to Base.filter!
 function filter!(tl::TransLine,sample::AbstractFloat)
   tl.fast=tl.fast*(1-fastRate)+sample*fastRate
   tl.slow=tl.slow*(1-slowRate)+sample*slowRate
