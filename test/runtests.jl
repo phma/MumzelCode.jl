@@ -143,7 +143,7 @@ end
 @test testDistinctMumPart(0o23456)
 
 function testSyncWord()
-  stream=UInt8[]
+  stream=BitVector([])
   for i in 1:5 # It takes 8 syncwords to synchronize and 1 more to flip.
     appendCodeword!(stream,encode(0x1,0))
     appendCodeword!(stream,encode(0x0,0))
