@@ -120,6 +120,14 @@ function appendCodeword!(stream::Vector{UInt8},cw::Codeword)
   stream
 end
 
+function appendCodeword!(stream::BitVector,cw::Codeword)
+  int=codewordInt(cw)
+  for i in 0:35
+    push!(stream,int>>i&1)
+  end
+  stream
+end
+
 function extractCodeword(stream::Vector{UInt8},offset::Integer)
   int=zero(UInt64)
   byte=(offset>>3)+1
