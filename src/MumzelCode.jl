@@ -22,7 +22,7 @@ include("TransLines.jl")
 using .TransLines
 using OffsetArrays,StaticArrays,Printf
 export Codeword,permcode,permoct,cycleType,makeperms,makeperms2,permstr,outComb
-export halfEncode,encode,codewordInt,intCodeword,perm20Inverses,perm60Inverses
+export halfEncode,encode,encodeBytes,codewordInt,intCodeword
 export halfDecode,decode,appendCodeword!,decodeStream,outputTables
 export TransLine,transmit!,Receiver,receiveBits!,Noisemaker,noise!
 
@@ -818,6 +818,25 @@ function encode(n::Unsigned,bits::Integer)
     zelPart=16384
   end
   halfEncode(signBit,partA,partB,zelPart)
+end
+
+function encodeBytes(bytes::Vector{UInt8})
+  stream=BitVector([])
+  for i in 1:5 # It takes 8 syncwords to synchronize and 1 more to flip.
+    appendCodeword!(stream,encode(0x1,0))
+    appendCodeword!(stream,encode(0x0,0))
+  end
+  for i in 1:4:length(bytes)
+    nbits=8*min(4,length(bytes)-i)
+    word=0x00000
+    for j in 0:8:nbits-1
+      word+=bytes[i+j÷8]<<j
+    end
+    appendCodeword!(stream,encode(word,nbits))
+  end
+  appendCodeword!(stream,encode(0x1,0))
+  appendCodeword!(stream,encode(0x0,0))
+  stream
 end
 
 ###########################################################################
