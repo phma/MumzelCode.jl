@@ -830,7 +830,7 @@ function encodeBytes(bytes::Vector{UInt8})
     nbits=8*min(4,length(bytes)-i)
     word=0x00000
     for j in 0:8:nbits-1
-      word+=bytes[i+j÷8]<<j
+      word+=UInt32(bytes[i+j÷8])<<j
     end
     appendCodeword!(stream,encode(word,nbits))
   end
