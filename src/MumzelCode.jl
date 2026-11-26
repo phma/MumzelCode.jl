@@ -1039,6 +1039,40 @@ function decodeStream(stream,offset::Integer,flip::Bool)
   ret
 end
 
+"""
+    tuplesBytes(tuples::Vector{Tuple{Int,Int,Int,Bool}})
+
+Convert a vector of tuples to a vector of bytes, assuming that the original
+was a vector of bytes, and a vector of errors. The first member of a tuple is
+the bytes, the second is the number of bits, and the other two are ignored.
+The numbers of bits are handled as follows:
+
+- -1: it's an error. Push four bytes and an error range.
+- 0: it's a syncword or framing error of a syncword. Do nothing.
+- 1-7: it's a partial byte, which violates the assumption. Treat as an error.
+- 8, 16, 24, 32: it's data. Push 1, 2, 3, or 4 bytes of the first `Int`.
+- 25: it's a control word. Treat as an error.
+"""
+function tuplesBytes(tuples::Vector{Tuple{Int,Int,Int,Bool}})
+  bytes=UInt8[]
+  errors=UnitRange{Int}[]
+  for tup in tuples
+    if tup[2]==0
+      # syncword, do nothing
+    elseif tup[2]<8 || tup[2]==25
+      push!(errors,length(bytes)+1:length(bytes)+4)
+      for i in 1:4
+	push!(bytes,i)
+      end
+    else
+      for i in 0:8:tup[2]-1
+	push!(bytes,(tup[1]>>i)&0xff)
+      end
+    end
+  end
+  bytes,errors
+end
+
 ###########################################################################
 #
 # Table output
