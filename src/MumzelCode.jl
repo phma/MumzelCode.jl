@@ -1075,6 +1075,33 @@ end
 
 ###########################################################################
 #
+# Testing with transmission line
+#
+###########################################################################
+
+function lfsr1(n::Integer)
+  ((n&1)*0x84802140)⊻(n>>1)
+end
+
+const lfsr=OffsetArray(map(collect(0:255)) do x
+  for i in 1:8
+    x=lfsr1(x)
+  end
+  convert(UInt32,x)
+end,0:255)
+
+function pncode(len)
+  acc=0xdeadc0de
+  vec=fill(0x00,len)
+  @inbounds for i in eachindex(vec)
+    acc=(acc>>8)⊻lfsr[acc&255]⊻vec[i]
+    vec[i]=acc&255
+  end
+  vec
+end
+
+###########################################################################
+#
 # Table output
 #
 ###########################################################################
