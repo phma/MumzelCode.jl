@@ -56,10 +56,12 @@ function noise!(nm::Noisemaker)
 end
 
 mutable struct TransLine
-  fast	::Float64
-  slow	::Float64
-  nm	::Noisemaker
-  TransLine()=new(0,0,Noisemaker())
+  fast		::Float64
+  slow		::Float64
+  noiseAmp	::Float64
+  nm		::Noisemaker
+  TransLine()=new(0,0,1,Noisemaker())
+  TransLine(amp::Real)=new(0,0,amp,Noisemaker())
 end
 
 # unrelated to Base.filter!
@@ -82,7 +84,7 @@ function transmit!(tl::TransLine,stream::Vector{UInt8},nbits::Integer)
     b=Float64((stream[i÷8]>>(i%8))&1)*2-1
     for j in 1:8
       sample=filter!(tl,b)
-      push!(ret,floor(sample*128+noise!(tl.nm)))
+      push!(ret,floor(sample*128+tl.noiseAmp*noise!(tl.nm)))
     end
   end
   ret
