@@ -21,7 +21,7 @@ module TransLines
 # Simulates a transmission line
 using OffsetArrays,Random
 export TransLine,transmit!,Receiver,receiveBits!
-export Noisemaker,noise!
+export Noisemaker,noise!,rng
 
 fastRate::Float64=0.2
 slowRate::Float64=1/8/1331

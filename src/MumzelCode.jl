@@ -26,6 +26,7 @@ export halfEncode,encode,encodeBytes,codewordInt,intCodeword
 export halfDecode,decode,appendCodeword!,decodeStream,outputTables
 export TransLine,transmit!,Receiver,receiveBits!,Noisemaker,noise!
 export testTransLine!
+export nextCodeword,syncNoisyStream
 
 println("Mumzel Code © 2026 Pierre Abbat")
 println("This program is free software; you can redistribute it and/or modify")
@@ -1111,6 +1112,44 @@ function testTransLine!(tl::TransLine,rcv::Receiver)
   signal=transmit!(tl,encoded)
   rbits=receiveBits!(rcv,signal)
   decodeBytes(rbits,0,false)
+end
+
+###########################################################################
+#
+# Measure probability of false syncword
+#
+###########################################################################
+
+acc::UInt32=0x0
+
+function nextWord()
+  global acc
+  acc+=0x9e3779b9
+end
+
+function nextCodeword()
+  encode(nextWord(),32)
+end
+
+function syncNoisyStream(pulseLength::Integer)
+  r=0x00000
+  i=0
+  pos=1
+  stream=BitVector([])
+  while i<256
+    if i%32==0
+      r=rand(rng,UInt32)
+    end
+    while pos+pulseLength>length(stream)
+      appendCodeword!(stream,nextCodeword())
+    end
+    for j in 0:pulseLength-1
+      stream[pos+j]=i&1
+    end
+    pos+=pulseLength+37+(r>>(i%32))&1
+    i+=1
+  end
+  stream
 end
 
 ###########################################################################
