@@ -25,6 +25,7 @@ export Codeword,permcode,permoct,cycleType,makeperms,makeperms2,permstr,outComb
 export halfEncode,encode,encodeBytes,codewordInt,intCodeword
 export halfDecode,decode,appendCodeword!,decodeStream,outputTables
 export TransLine,transmit!,Receiver,receiveBits!,Noisemaker,noise!
+export testTransLine!
 
 println("Mumzel Code © 2026 Pierre Abbat")
 println("This program is free software; you can redistribute it and/or modify")
@@ -1073,6 +1074,10 @@ function tuplesBytes(tuples::Vector{Tuple{Int,Int,Int,Bool}})
   bytes,errors
 end
 
+function decodeBytes(stream,offset::Integer,flip::Bool)
+  tuplesBytes(decodeStream(stream,offset,flip))
+end
+
 ###########################################################################
 #
 # Testing with transmission line
@@ -1098,6 +1103,14 @@ function pncode(len)
     vec[i]=acc&255
   end
   vec
+end
+
+function testTransLine!(tl::TransLine,rcv::Receiver)
+  sent=pncode(2^20)
+  encoded=encodeBytes(sent)
+  signal=transmit!(tl,encoded)
+  rbits=receiveBits!(rcv,signal)
+  decodeBytes(rbits,0,false)
 end
 
 ###########################################################################

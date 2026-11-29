@@ -90,6 +90,18 @@ function transmit!(tl::TransLine,stream::Vector{UInt8},nbits::Integer)
   ret
 end
 
+function transmit!(tl::TransLine,stream::BitVector)
+  ret=Int16[]
+  for i in 1:length(stream)
+    b=Float64(stream[i])*2-1
+    for j in 1:8
+      sample=filter!(tl,b)
+      push!(ret,floor(sample*128+tl.noiseAmp*noise!(tl.nm)))
+    end
+  end
+  ret
+end
+
 function transmit!(tl::TransLine,stream::Vector{UInt8})
   transmit!(tl,stream,length(stream)*8)
 end
