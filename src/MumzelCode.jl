@@ -26,7 +26,7 @@ export halfEncode,encode,encodeBytes,codewordInt,intCodeword
 export halfDecode,decode,appendCodeword!,decodeStream,outputTables
 export TransLine,transmit!,Receiver,receiveBits!,Noisemaker,noise!
 export testTransLine!
-export nextCodeword,syncNoisyStream
+export nextCodeword,syncNoisyStream,probFalseSyncword
 
 println("Mumzel Code © 2026 Pierre Abbat")
 println("This program is free software; you can redistribute it and/or modify")
@@ -1042,6 +1042,23 @@ function decodeStream(stream,offset::Integer,flip::Bool)
 end
 
 """
+    decodeSync(stream,flip::Bool)
+
+Decode `stream`, which can be a `BitVector` or a `Vector{UInt8}`, into a
+`Vector{Tuple{Int,Int,Int,Bool}}`, always advancing 36 bits even on framing
+errors of syncwords. For the meaning of the `Tuple`, see `decode`.
+"""
+function decodeSync(stream,flip::Bool)
+  offset=0
+  ret=Tuple{Int,Int,Int,Bool}[]
+  while validOffset(stream,offset)
+    push!(ret,decodeStream1(stream,offset,flip))
+    offset+=36
+  end
+  ret
+end
+
+"""
     tuplesBytes(tuples::Vector{Tuple{Int,Int,Int,Bool}})
 
 Convert a vector of tuples to a vector of bytes, assuming that the original
@@ -1136,7 +1153,7 @@ function syncNoisyStream(pulseLength::Integer)
   i=0
   pos=1
   stream=BitVector([])
-  while i<256
+  while i<65536
     if i%32==0
       r=rand(rng,UInt32)
     end
@@ -1150,6 +1167,11 @@ function syncNoisyStream(pulseLength::Integer)
     i+=1
   end
   stream
+end
+
+function probFalseSyncword(pulseLength::Integer)
+  decoded=decodeSync(syncNoisyStream(pulseLength),false)
+  count(x->x[2]==0,decoded)/65536
 end
 
 ###########################################################################
