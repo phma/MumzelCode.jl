@@ -1091,9 +1091,6 @@ function decodeSync(stream,flip::Bool)
   ret=Tuple{Int,Int,Int,Bool}[]
   while validOffset(stream,offset)
     push!(ret,decodeStream1(stream,offset,flip))
-    if ret[end][2]==0
-      println(letterRowsIdle(extractCodeword(stream[offset+1:offset+36],0)))
-    end
     offset+=36
   end
   ret
@@ -1179,6 +1176,7 @@ end
 ###########################################################################
 
 acc::UInt32=0x0
+const numTrials=1048576
 
 function nextWord()
   global acc
@@ -1194,7 +1192,7 @@ function syncNoisyStream(pulseLength::Integer)
   i=0
   pos=1
   stream=BitVector([])
-  while i<65536
+  while i<numTrials
     if i%32==0
       r=rand(rng,UInt32)
     end
@@ -1212,7 +1210,7 @@ end
 
 function probFalseSyncword(pulseLength::Integer)
   decoded=decodeSync(syncNoisyStream(pulseLength),false)
-  count(x->x[2]==0,decoded)/65536
+  count(x->x[2]==0,decoded)/numTrials
 end
 
 ###########################################################################
