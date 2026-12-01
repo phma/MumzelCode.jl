@@ -857,6 +857,12 @@ end
 
 const divide10Table=makeDivide10Table()
 
+function letterRowsIdle(cw::Codeword)
+  # for figuring out how to distinguish data zapped with noise pulses
+  # from framing errors of syncwords
+  map(x->invLetter[x],cw)
+end
+
 function halfDecode(cw::Codeword)
   pc=permcode(map(UInt8∘count_ones,cw))
   pc=min(max(pc,0),1023)
@@ -1054,7 +1060,7 @@ function decodeSync(stream,flip::Bool)
   while validOffset(stream,offset)
     push!(ret,decodeStream1(stream,offset,flip))
     if ret[end][2]==0
-      println(stream[offset+1:offset+36])
+      println(letterRowsIdle(extractCodeword(stream[offset+1:offset+36],0)))
     end
     offset+=36
   end
