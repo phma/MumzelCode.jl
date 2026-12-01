@@ -1213,6 +1213,12 @@ function probFalseSyncword(pulseLength::Integer)
   count(x->x[2]==0,decoded)/numTrials
 end
 
+function probFalseSyncword()
+  for pl in 1:36
+    @printf "%2d %10.8f\n" pl probFalseSyncword(pl)
+  end
+end
+
 ###########################################################################
 #
 # Table output
