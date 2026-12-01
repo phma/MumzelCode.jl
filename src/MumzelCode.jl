@@ -1053,6 +1053,9 @@ function decodeSync(stream,flip::Bool)
   ret=Tuple{Int,Int,Int,Bool}[]
   while validOffset(stream,offset)
     push!(ret,decodeStream1(stream,offset,flip))
+    if ret[end][2]==0
+      println(stream[offset+1:offset+36])
+    end
     offset+=36
   end
   ret
