@@ -157,6 +157,18 @@ function validOffset(stream::BitVector,offset::Integer)
   offset>=0 && offset+35<length(stream)
 end
 
+"""
+    const frameSyncTable
+
+The `letterRows` values that occur next to the 7 when decoding
+a framing error of syncwords.
+"""
+const frameSyncTable=
+  [ 0x00, 0x01, 0x02, 0x03, 0x04, 0x32, 0x33, 0x34
+  , 0x40, 0x42, 0x43, 0x44, 0x52, 0x53, 0x60, 0x61
+  , 0x62, 0x63, 0x64
+  ]
+
 # Make the zel code table. Zel codes are 5-digit base-7 numbers.
 # All data zel codes have at most two zeros and do not consist
 # entirely of fives and sixes.
@@ -193,8 +205,8 @@ function makezel()
     end
   end
   @assert n==16384
-  for i in 0:48
-    word=0o00700+(i%7)<<9+(i÷7)<<3
+  for i in frameSyncTable
+    word=0o00700+(i%16)<<9+(i÷16)<<3
     invZel[word]=0x6012
     word=(word<<3)&0o77770|(word>>12)&7
     invZel[word]=0x6019
