@@ -933,8 +933,8 @@ function halfDecode(cw::Codeword)
     if zelPart&0xff==0x23 && (letterColumns[3]&7>0 || letterColumns[2]&7>0)
       zelPart=0xffff
     end
-    if zelPart&0xff==0x25 && (letterColumns[4]&7>0 || letterColumns[3]&7>0)
-      zelPart=0xffff
+    if zelPart&0xff==0x25 && (letterColumns[4]&7>0 || letterColumns[3]&7>1)
+      zelPart=0xffff # letterColumns[3] can be 0x54
     end
     if zelPart&0xff==0x2f && (letterColumns[5]&7>0 || letterColumns[4]&7>0)
       zelPart=0xffff
