@@ -1161,6 +1161,26 @@ function pncode(len)
   vec
 end
 
+function countErrors(sent::Vector{UInt8},
+		     received::Vector{UInt8},
+		     errors::Vector{UnitRange{Int}})
+  j=1
+  errorCount=0
+  erasureCount=0
+  rightErasureCount=0 # byte was received right, but called an error
+  for i in eachindex(sent)
+    if j<=length(errors) && i>errors[j].stop
+      j+=1
+    end
+    wrng=i>length(received) || sent[i]!=received[i]
+    eras=j<=length(errors) && i∈errors[j]
+    errorCount+=wrng&!eras
+    erasureCount+=eras
+    rightErasureCount+=eras&!wrng
+  end
+  (errorCount,erasureCount,rightErasureCount)
+end
+
 function testTransLine!(tl::TransLine,rcv::Receiver)
   sent=pncode(2^20)
   encoded=encodeBytes(sent)
