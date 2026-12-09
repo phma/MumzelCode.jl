@@ -51,6 +51,9 @@ function testEncode1(n::Unsigned,b::Integer)
   if dec!=n
     @printf "%08x->%09x misdecoded as %08x\n" n int dec
   end
+  if upsideDown
+    @printf "%08x->%09x told to flip next\n" n int
+  end
   count_ones(int)==18 && dec==n && bits==b && codeBits==36
 end
 
@@ -60,6 +63,7 @@ function testEncode()
       return false
     end
   end
+  testEncode1(0xf0da7a4f,32)
   for i in 0x0:0xffff
     if !testEncode1((i*0x131ec09)%0x1eefe01,25)
       return false
