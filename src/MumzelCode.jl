@@ -1186,7 +1186,8 @@ function testTransLine!(tl::TransLine,rcv::Receiver)
   encoded=encodeBytes(sent)
   signal=transmit!(tl,encoded)
   rbits=receiveBits!(rcv,signal)
-  decodeBytes(rbits,0,false)
+  received,errors=decodeBytes(rbits,0,false)
+  countErrors(sent,received,errors)
 end
 
 ###########################################################################
