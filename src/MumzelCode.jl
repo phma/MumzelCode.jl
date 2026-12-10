@@ -962,8 +962,8 @@ function decode(cw::Codeword,flip::Bool)
   (signBit,partA,partB,zelPart)=halfDecode(cw)
   codeBits=36 # wait 36 bits for next frame, unless it's a framing error
   n=0
-  upsideDown=(partA==335 && partB==150 && signBit==1) ||
-	     (partA==506 && partB==225 && signBit==0)
+  upsideDown=((partA==335 && partB==150 && signBit==1) ||
+	      (partA==506 && partB==225 && signBit==0)) && zelPart==0x7024
   # Possible errors:
   # Code is not bit-balanced
   # Zel code invalid
