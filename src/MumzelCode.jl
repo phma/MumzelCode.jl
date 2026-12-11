@@ -534,6 +534,18 @@ const letterPerm=makeLetterPerm()
 
 ###########################################################################
 #
+# Graphing
+#
+###########################################################################
+
+function graph(data::Vector{<:Integer})
+  g=Figure()
+  lines(g[1,1],data)
+  display(g)
+end
+
+###########################################################################
+#
 # Encoding
 #
 ###########################################################################
@@ -1193,9 +1205,11 @@ function countErrors(sent::Vector{UInt8},
 end
 
 function testTransLine!(tl::TransLine,rcv::Receiver)
+  GLMakie.activate!
   sent=pncode(2^20)
   encoded=encodeBytes(sent)
   signal=transmit!(tl,encoded)
+  graph(signal[1:8*360])
   rbits=receiveBits!(rcv,signal)
   received,errors=decodeBytes(rbits,0,false)
   countErrors(sent,received,errors)
