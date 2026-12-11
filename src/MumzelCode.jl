@@ -1070,9 +1070,17 @@ Decode `stream`, which can be a `BitVector` or a `Vector{UInt8}`, into a
 `Vector{Tuple{Int,Int,Int,Bool}}`. For the meaning of the `Tuple`, see `decode`.
 """
 function decodeStream(stream,offset::Integer,flip::Bool)
+  i=0
   ret=Tuple{Int,Int,Int,Bool}[]
   while validOffset(stream,offset)
-    push!(ret,decodeStream1(stream,offset,flip))
+    dec=decodeStream1(stream,offset,flip)
+    if i<16
+      println(dec)
+    end
+    if i>0 || dec[2]>=0
+      push!(ret,dec)
+    end
+    i+=1
     offset+=ret[end][3]
     flip⊻=ret[end][4]
   end
