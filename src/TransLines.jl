@@ -21,7 +21,7 @@ module TransLines
 # Simulates a transmission line
 using OffsetArrays,Random
 export TransLine,transmit!,Receiver,receiveBits!
-export Noisemaker,noise!,rng
+export Noisemaker,noise!,rng,rcvdbg
 
 fastRate::Float64=0.2
 slowRate::Float64=1/8/1331
@@ -116,11 +116,15 @@ mutable struct Receiver
   Receiver()=new(0,Float64[],16,0)
 end
 
+const rcvdbg=Float64[]
+
 function receiveBits!(rcv::Receiver,stream::Vector{<:Integer})
   ret=BitVector([])
+  empty!(rcvdbg)
   for sample in stream
     sample+=0.5
     push!(rcv.buf,sample-rcv.avg)
+    push!(rcvdbg,sample-rcv.avg)
     rcv.avg=sample*recvRate+rcv.avg*(1-recvRate)
     if length(rcv.buf)>16
       popfirst!(rcv.buf)
