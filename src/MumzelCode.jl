@@ -538,7 +538,7 @@ const letterPerm=makeLetterPerm()
 #
 ###########################################################################
 
-function graph(data::Vector{<:Integer})
+function graph(data::Vector{<:Real})
   g=Figure()
   lines(g[1,1],data)
   display(g)
