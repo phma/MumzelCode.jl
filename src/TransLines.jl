@@ -106,7 +106,7 @@ function transmit!(tl::TransLine,stream::Vector{UInt8})
   transmit!(tl,stream,length(stream)*8)
 end
 
-recvRate::Float64=1/8/11
+recvRate::Float64=1/8/16
 
 mutable struct Receiver
   avg	::Float64
