@@ -936,7 +936,7 @@ function halfDecode(cw::Codeword)
     # Check that the letters opposite the one in row 7 (at least 6 ones or zeros)
     # are alternating zeros and ones (in column 0 or 8, they're already known
     # to be in row 0).
-    if zelPart&0xff==0x12 && (letterColumns[1]&7>0 || letterColumns[5]&7>0)
+    if zelPart&0xff==0x12 && (letterColumns[1]&7>0 || letterColumns[5]&7>1)
       zelPart=0xffff
     end
     if zelPart&0xff==0x19 && (letterColumns[2]&7>0 || letterColumns[1]&7>0)
