@@ -25,7 +25,7 @@ export Codeword,permcode,permoct,cycleType,makeperms,makeperms2,permstr,outComb
 export halfEncode,encode,encodeBytes,codewordInt,intCodeword
 export halfDecode,decode,appendCodeword!,decodeStream,outputTables
 export TransLine,transmit!,Receiver,receiveBits!,Noisemaker,noise!
-export testTransLine!
+export testTransLine!,eyePattern
 export nextCodeword,syncNoisyStream,probFalseSyncword
 
 println("Mumzel Code © 2026 Pierre Abbat")
@@ -540,8 +540,18 @@ const letterPerm=makeLetterPerm()
 
 function graph(data::Vector{<:Real})
   g=Figure()
-  lines(g[1,1],data)
+  gax=Axis(g[1,1])
+  lines!(gax,data)
   display(g)
+end
+
+function eyePattern(data::Vector{<:Real})
+  ey=Figure()
+  eyax=Axis(ey[1,1])
+  for i in 1:8:length(data)-16
+    lines!(eyax,data[i:i+16])
+  end
+  display(ey)
 end
 
 ###########################################################################
