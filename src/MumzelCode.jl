@@ -1086,12 +1086,6 @@ function decodeStream(stream,offset::Integer,flip::Bool)
   ret=Tuple{Int,Int,Int,Bool}[]
   while validOffset(stream,offset)
     dec=decodeStream1(stream,offset,flip)
-    if dec[2]<0
-      println(extractCodeword(stream,offset))
-    end
-    if i<16
-      println(dec)
-    end
     if i>0 || dec[2]>=0
       push!(ret,dec)
     end
