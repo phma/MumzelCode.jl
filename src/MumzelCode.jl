@@ -25,7 +25,7 @@ export Codeword,permcode,permoct,cycleType,makeperms,makeperms2,permstr,outComb
 export halfEncode,encode,encodeBytes,codewordInt,intCodeword
 export halfDecode,decode,appendCodeword!,decodeStream,outputTables
 export TransLine,transmit!,Receiver,receiveBits!,Noisemaker,noise!
-export testTransLine!,eyePattern
+export testTransLine!,eyePattern,mumzelRunLengths
 export nextCodeword,syncNoisyStream,probFalseSyncword
 
 println("Mumzel Code © 2026 Pierre Abbat")
@@ -570,6 +570,21 @@ function eyePattern(data::Vector{<:Real})
     lines!(eyax,data[i:i+16])
   end
   display(ey)
+end
+
+function runLengthHisto(data::BitVector)
+  rl=Figure()
+  rlax=Axis(rl[1,1])
+  rldata=runLengths(data)
+  hist!(rlax,rldata,bins=-0.5:maximum(rldata)+.5,bar_labels=:values)
+  display(rl)
+end
+
+function mumzelRunLengths()
+  GLMakie.activate!
+  sent=pncode(2^20)
+  encoded=encodeBytes(sent)
+  runLengthHisto(encoded)
 end
 
 ###########################################################################
