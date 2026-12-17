@@ -223,6 +223,24 @@ end
 
 const zel,invZel=makezel()
 
+function runLengths(bits::BitVector)
+  behead=copy(bits)
+  betail=copy(bits)
+  if length(bits)>0
+    popfirst!(behead)
+    pop!(betail)
+  end
+  trans=behead.⊻betail
+  pos=findall(trans)
+  behead=copy(pos)
+  betail=copy(pos)
+  if length(pos)>0
+    popfirst!(behead)
+    pop!(betail)
+  end
+  behead.-betail
+end
+
 ###########################################################################
 #
 # Permutations
