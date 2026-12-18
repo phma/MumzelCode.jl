@@ -646,6 +646,13 @@ function runLengthHisto(data::BitVector)
   display(rl)
 end
 
+function plotSpectrum(freqs::Vector{<:Real},amps::Vector{<:Real})
+  sp=Figure()
+  spax=Axis(sp[1,1])
+  lines!(spax,freqs,amps)
+  display(sp)
+end
+
 function mumzelRunLengths()
   GLMakie.activate!
   sent=pncode(2^20)
