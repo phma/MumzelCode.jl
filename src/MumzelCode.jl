@@ -20,7 +20,7 @@
 module MumzelCode
 include("TransLines.jl")
 using .TransLines
-using OffsetArrays,StaticArrays,Printf,GLMakie,CairoMakie
+using OffsetArrays,StaticArrays,Printf,FFTW,GLMakie,CairoMakie
 export Codeword,permcode,permoct,cycleType,makeperms,makeperms2,permstr,outComb
 export halfEncode,encode,encodeBytes,codewordInt,intCodeword
 export halfDecode,decode,appendCodeword!,decodeStream,outputTables
