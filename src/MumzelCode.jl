@@ -22,7 +22,7 @@ include("TransLines.jl")
 using .TransLines
 using OffsetArrays,StaticArrays,Printf,FFTW,GLMakie,CairoMakie
 export Codeword,permcode,permoct,cycleType,makeperms,makeperms2,permstr,outComb
-export halfEncode,encode,encodeBytes,codewordInt,intCodeword
+export halfEncode,encode,encodeBytes,encodeSyncwords,codewordInt,intCodeword
 export halfDecode,decode,appendCodeword!,decodeStream,outputTables
 export TransLine,transmit!,Receiver,receiveBits!,Noisemaker,noise!
 export testTransLine!,eyePattern,mumzelRunLengths
@@ -889,9 +889,9 @@ function encode(n::Unsigned,bits::Integer)
   halfEncode(signBit,partA,partB,zelPart)
 end
 
-function encodeBytes(bytes::Vector{UInt8})
+function encodeBytes(bytes::Vector{UInt8},syncs::Bool=true)
   stream=BitVector([])
-  for i in 1:5 # It takes 8 syncwords to synchronize and 1 more to flip.
+  for i in 1:(5*syncs) # It takes 8 syncwords to synchronize and 1 more to flip.
     appendCodeword!(stream,encode(0x1,0))
     appendCodeword!(stream,encode(0x0,0))
   end
@@ -903,8 +903,18 @@ function encodeBytes(bytes::Vector{UInt8})
     end
     appendCodeword!(stream,encode(word,nbits))
   end
-  appendCodeword!(stream,encode(0x1,0))
-  appendCodeword!(stream,encode(0x0,0))
+  if syncs
+    appendCodeword!(stream,encode(0x1,0))
+    appendCodeword!(stream,encode(0x0,0))
+  end
+  stream
+end
+
+function encodeSyncwords(nsyncs::Integer)
+  stream=BitVector([])
+  for i in 1:nsyncs
+    appendCodeword!(stream,encode(UInt8(i&1),0))
+  end
   stream
 end
 
