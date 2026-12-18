@@ -552,6 +552,56 @@ const letterPerm=makeLetterPerm()
 
 ###########################################################################
 #
+# Frequency spectrum
+#
+###########################################################################
+
+"""
+    spectrum(data::Vector{<:Real})
+
+Computes a smoothed frequency spectrum of `data`. `length(data)` must be odd and
+should be 7-smooth. Returns `(freqs,amps)` which are frequencies and RMS
+amplitudes.
+"""
+function spectrum(data::Vector{<:Real})
+  rawSpectrum=OffsetVector(fftshift(FFTW.r2r(data,FFTW.DHT)),-length(data)÷2-1)
+  imax=length(data)÷2
+  freqs=Int[]
+  amps=Float64[]
+  for i in 0:floor(Int,√imax)
+    push!(freqs,i*i)
+  end
+  if freqs[end]<imax
+    push!(freqs,imax)
+  end
+  for i in eachindex(freqs)
+    lo=-1
+    hi=imax+1
+    if i>1
+      lo=freqs[i-1]
+    end
+    if i<length(freqs)
+      hi=freqs[i+1]
+    end
+    mid=freqs[i]
+    sumWeights=weightedSum=0.0
+    for j in lo+1:hi-1
+      weight=0
+      if j<mid
+	weight=(lo-j)/(lo-mid)
+      else
+	weight=(hi-j)/(hi-mid)
+      end
+      sumWeights+=weight
+      weightedSum+=weight*(rawSpectrum[j]^2+rawSpectrum[-j]^2)
+    end
+    push!(amps,√(weightedSum/sumWeights))
+  end
+  freqs,amps
+end
+
+###########################################################################
+#
 # Graphing
 #
 ###########################################################################
