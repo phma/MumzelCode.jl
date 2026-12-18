@@ -556,6 +556,22 @@ const letterPerm=makeLetterPerm()
 #
 ###########################################################################
 
+const spectrumBytes=457524
+# This makes 4117716 bits of Mumzel code. 4117715 is a 7-smooth odd number.
+
+function window(buf::BitVector)
+# This is a von Hann window (sometimes erroneously called Hanning by confusion
+# with the Hamming window, which is slightly raised to cancel a sidelobe).
+# The hanning function in DSP.jl is not suitable for this use because it reaches
+# 0 at the end samples, not half a sample beyond them.
+  sz=length(buf)
+  ret=fill(0.0,sz)
+  for i in eachindex(buf)
+    ret[i]=(buf[i]*2-1)*(1-cos((2*i-1)*π/sz))
+  end
+  ret
+end
+
 """
     spectrum(data::Vector{<:Real})
 
