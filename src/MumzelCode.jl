@@ -26,6 +26,7 @@ export halfEncode,encode,encodeBytes,encodeSyncwords,codewordInt,intCodeword
 export halfDecode,decode,appendCodeword!,decodeStream,outputTables
 export TransLine,transmit!,Receiver,receiveBits!,Noisemaker,noise!
 export testTransLine!,eyePattern,mumzelRunLengths
+export mumzelIdleSpectrum,mumzelDataSpectrum
 export nextCodeword,syncNoisyStream,probFalseSyncword
 
 println("Mumzel Code © 2026 Pierre Abbat")
@@ -658,6 +659,23 @@ function mumzelRunLengths()
   sent=pncode(2^20)
   encoded=encodeBytes(sent)
   runLengthHisto(encoded)
+end
+
+function mumzelIdleSpectrum()
+  GLMakie.activate!
+  encoded=encodeSyncwords(spectrumBytes÷4)
+  pop!(encoded)
+  freqs,amps=spectrum(window(encoded))
+  plotSpectrum(freqs,amps)
+end
+
+function mumzelDataSpectrum()
+  GLMakie.activate!
+  sent=pncode(spectrumBytes)
+  encoded=encodeBytes(sent,false)
+  pop!(encoded)
+  freqs,amps=spectrum(window(encoded))
+  plotSpectrum(freqs,amps)
 end
 
 ###########################################################################
